@@ -1,51 +1,83 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{TITLE}}</title>
 <style>
-:root{--bg:#17110e;--card:#221915;--line:#3a2b23;--ink:#f3e9e1;--dim:#b49f90;--acc:#d9a066;--ok:#7fc58b;--bad:#e8705f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1280px;margin:0 auto;padding:16px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-h1{font-size:20px;margin:0;font-weight:650}h1{color:var(--acc)}
-.pill{padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--line)}
-.pill.run{background:#24402a;color:var(--ok)}.pill.bad{background:#4a2420;color:var(--bad)}
-video{width:100%;aspect-ratio:14/9;background:#000;border-radius:12px;display:block}
-.vbox{position:relative}
-.clock{position:absolute;top:10px;left:10px;padding:5px 10px;border-radius:8px;background:#000a;color:#fff;font:600 14px/1.2 ui-monospace,Consolas,monospace;pointer-events:none;backdrop-filter:blur(4px)}
-.step{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:6px 14px;border-radius:99px;background:#000b;color:#fff;font:600 15px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;backdrop-filter:blur(4px)}
-.step.warn{background:#7a2a20e6}
+:root{--bg:#17110e;--card:#221915;--tile:#1b1411;--line:#3a2b23;--ink:#f3e9e1;--dim:#b49f90;--acc:#d9a066;--ok:#7fc58b;--bad:#e8705f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;width:100vw;height:100vh;height:100dvh}
+.stage{min-width:0;min-height:0;container-type:size;display:grid;place-items:center;padding:12px 0 12px 12px}
+.vbox{position:relative;width:min(100cqw,calc(100cqh * 14 / 9));aspect-ratio:14/9;background:#000;border-radius:12px;overflow:hidden}
+video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.vbox:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.ov{position:absolute;pointer-events:none;background:#000a;color:#fff;backdrop-filter:blur(4px)}
+.clock{top:10px;left:10px;padding:5px 10px;border-radius:8px;font:600 14px/1.2 ui-monospace,Consolas,monospace}
 .clock small{display:block;font-weight:400;font-size:11px;opacity:.75}
-#vs{color:var(--dim);font-size:13px;margin:6px 2px 14px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:600}
-.big{font-size:40px;font-weight:700;line-height:1}.big small{font-size:18px;color:var(--dim);font-weight:500}
-.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0}
+.step{left:50%;bottom:56px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:6px 14px;border-radius:99px;font:600 15px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.warn{background:#7a2a20e6}
+.fs{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:8px;background:#000a;color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(4px);opacity:.8}
+.fs:hover{opacity:1}
+.vs{position:absolute;left:12px;bottom:12px;font-size:11px;color:#fffc;pointer-events:none;text-shadow:0 1px 2px #000}
+aside{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:15px;margin:0;font-weight:650;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--line);white-space:nowrap;flex:none}
+.pill.run{background:#24402a;color:var(--ok)}.pill.bad{background:#4a2420;color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.card h2{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 6px;font-weight:600}
+.big{display:flex;align-items:baseline;justify-content:space-between}
+.big b{font-size:30px;font-weight:700;line-height:1}.big b small{font-size:15px;color:var(--dim);font-weight:500}.big span{color:var(--dim)}
+.bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:7px 0}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#a8693a,var(--acc));width:0;transition:width .6s}
-.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .row b{font-weight:600}.row span{color:var(--dim)}
-.job{color:var(--dim);font-size:13px;margin-top:4px;word-break:break-word}
-.ams{margin-bottom:10px}.ams:last-child{margin-bottom:0}.ams .hd{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-bottom:6px}
-.trays{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tray{border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;font-size:11px;color:var(--dim);position:relative}
-.tray.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.sw{width:26px;height:26px;border-radius:50%;margin:0 auto 4px;border:1px solid #fff3}
-.tray .n{color:var(--ink);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:1px solid #fff3}
-footer{color:var(--dim);font-size:12px;text-align:center;margin-top:14px}
-</style></head><body><div class="wrap">
-<header><h1>{{TITLE}}</h1><div id="st" class="pill">Connecting…</div></header>
-<div class="vbox"><video id="v" controls autoplay muted playsinline></video><div id="clock" class="clock" hidden></div><div id="step" class="step" hidden></div></div>
-<div id="vs">Connecting to camera…</div>
-<div class="grid">
- <div class="card"><h2>Progress</h2><div class="big" id="pct">–</div><div class="bar"><i id="barf"></i></div>
-  <div class="row"><span>Layer</span><b id="lay">–</b></div><div class="row"><span>Time left</span><b id="left">–</b></div>
-  <div class="row"><span>Done at</span><b id="eta">–</b></div><div class="job" id="job"></div></div>
- <div class="card"><h2>Temperatures</h2><div id="temps"></div></div>
+.job{color:var(--dim);font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tiles.three{grid-template-columns:repeat(3,1fr)}
+.tile{background:var(--tile);border-radius:7px;padding:5px 7px;min-width:0}
+.tile>span{display:block;color:var(--dim);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile>b{font-size:14px;font-weight:600;white-space:nowrap}.tile b small{color:var(--dim);font-weight:400;font-size:11px}
+.ams+.ams{margin-top:6px}.ams .hd{display:flex;justify-content:space-between;color:var(--dim);font-size:10px;margin-bottom:3px}.ams .hd b{color:var(--ink)}
+.trays{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tray{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:6px;padding:3px 5px;font-size:10px;color:var(--dim);min-width:0}
+.tray.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);color:var(--ink)}
+.sw{width:14px;height:14px;border-radius:50%;border:1px solid #fff3;flex:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;border:1px solid #fff3}
+footer{margin-top:auto;color:var(--dim);font-size:10px;text-align:center}
+.pager{display:none}
+/* short screens: tighten so the sidebar never needs scrolling */
+@media (max-height:760px){
+ aside{gap:6px;padding:8px 10px}.card{padding:6px 9px}.card h2{margin-bottom:4px}
+ .big b{font-size:24px}.bar{margin:5px 0}.row{padding:1px 0}.job{display:none}
+ .tiles{gap:4px}.tile{padding:3px 6px}.tile>b{font-size:13px}.ams+.ams{margin-top:4px}
+}
+/* phones: two full-screen panels, swipe left/right */
+@media (max-width:760px),(max-aspect-ratio:1/1){
+ .app{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .app::-webkit-scrollbar{display:none}
+ .stage,aside{flex:0 0 100vw;width:100vw;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+ .stage{padding:8px}
+ aside{padding:12px 12px 30px}
+ .pager{display:flex;gap:8px;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5}
+ .pager button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#fff5}
+ .pager button.on{background:var(--acc)}
+ .vs:empty::after{content:'Swipe for printer details →'}
+}
+</style></head><body><div class="app" id="app">
+<main class="stage"><div class="vbox" id="vbox">
+ <video id="v" controls autoplay muted playsinline controlslist="nofullscreen"></video>
+ <div id="clock" class="ov clock" hidden></div><div id="step" class="ov step" hidden></div>
+ <button id="fs" class="fs" title="Full screen (or double-click the video)" aria-label="Full screen">&#x26F6;</button>
+ <div id="vs" class="vs">Connecting to camera…</div>
+</div></main>
+<aside>
+ <div class="top"><h1>{{TITLE}}</h1><div id="st" class="pill">Connecting…</div></div>
+ <div class="card"><h2>Progress</h2><div class="big"><b id="pct">–</b><span id="lay"></span></div><div class="bar"><i id="barf"></i></div>
+  <div class="row"><span>Time left</span><b id="left">–</b></div><div class="row"><span>Done at</span><b id="eta">–</b></div><div class="job" id="job"></div></div>
+ <div class="card"><h2>Temperatures</h2><div class="tiles" id="temps"></div></div>
  <div class="card"><h2>Filament</h2><div id="ams"></div></div>
- <div class="card"><h2>Fans &amp; more</h2><div id="misc"></div></div>
-</div>
-<footer id="upd">Waiting for printer data…</footer>
-</div>
+ <div class="card"><h2>Fans &amp; more</h2><div class="tiles three" id="misc"></div></div>
+ <footer id="upd">Waiting for printer data…</footer>
+</aside></div>
+<nav class="pager" id="pager"><button class="on" aria-label="Camera"></button><button aria-label="Printer details"></button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.7/hls.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),v=$('v'),u='live.m3u8';
@@ -62,37 +94,47 @@ setInterval(()=>{const d=frameDate(),c=$('clock');if(!d||v.paused&&!v.currentTim
 if(window.Hls&&Hls.isSupported()){const h=hls=new Hls({liveSyncDurationCount:2});h.loadSource(u);h.attachMedia(v);
  h.on(Hls.Events.FRAG_CHANGED,(e,d)=>{cur={t0:pdt(d.frag.rawProgramDateTime),s:d.frag.start}});
  h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){$('vs').textContent='Camera paused. Retrying…';setTimeout(()=>location.reload(),5000)}})}else{v.src=u}
-v.addEventListener('playing',()=>$('vs').textContent='Live camera, about 5–10 s behind.');
+v.addEventListener('playing',()=>$('vs').textContent='');
+// full screen on the box, so the clock and step overlays stay visible
+const vb=$('vbox');
+function toggleFs(){if(document.fullscreenElement)document.exitFullscreen();else if(vb.requestFullscreen)vb.requestFullscreen().catch(()=>v.webkitEnterFullscreen&&v.webkitEnterFullscreen());else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}
+$('fs').onclick=toggleFs; v.addEventListener('dblclick',e=>{e.preventDefault();toggleFs()});
+document.addEventListener('fullscreenchange',()=>$('fs').innerHTML=document.fullscreenElement?'&#x2715;':'&#x26F6;');
+// phone pager: dots follow the swipe, and tapping a dot jumps
+const app=$('app'),dots=[...$('pager').children];
+app.addEventListener('scroll',()=>{const i=Math.round(app.scrollLeft/app.clientWidth);dots.forEach((b,j)=>b.classList.toggle('on',i===j))},{passive:true});
+dots.forEach((b,j)=>b.onclick=()=>app.scrollTo({left:j*app.clientWidth,behavior:'smooth'}));
 const STATES={RUNNING:'Printing',PAUSE:'Paused',FINISH:'Finished',FAILED:'Failed',IDLE:'Idle',PREPARE:'Preparing',SLICING:'Slicing'};
-const STAGES={"0": "Printing", "1": "Auto bed leveling", "2": "Heatbed preheating", "3": "Vibration compensation", "4": "Changing filament", "5": "M400 pause", "6": "Paused (filament ran out)", "7": "Heating nozzle", "8": "Calibrating dynamic flow", "9": "Scanning bed surface", "10": "Inspecting first layer", "11": "Identifying build plate type", "12": "Calibrating Micro Lidar", "13": "Homing toolhead", "14": "Cleaning nozzle tip", "15": "Checking extruder temperature", "16": "Paused by the user", "17": "Pause (front cover fall off)", "18": "Calibrating the micro lidar", "19": "Calibrating flow ratio", "20": "Pause (nozzle temperature malfunction)", "21": "Pause (heatbed temperature malfunction)", "22": "Filament unloading", "23": "Pause (step loss)", "24": "Filament loading", "25": "Motor noise cancellation", "26": "Pause (AMS offline)", "27": "Pause (low speed of the heatbreak fan)", "28": "Pause (chamber temperature control problem)", "29": "Cooling chamber", "30": "Pause (Gcode inserted by user)", "31": "Motor noise showoff", "32": "Pause (nozzle clumping)", "33": "Pause (cutter error)", "34": "Pause (first layer error)", "35": "Pause (nozzle clog)", "36": "Measuring motion precision", "37": "Enhancing motion precision", "38": "Measure motion accuracy", "39": "Nozzle offset calibration", "40": "High temperature auto bed levelling", "41": "Auto Check: Quick Release Lever", "42": "Auto Check: Door and Upper Cover", "43": "Laser Calibration", "44": "Auto Check: Platform", "45": "Confirming BirdsEye Camera location", "46": "Calibrating BirdsEye Camera", "47": "Auto bed leveling -phase 1", "48": "Auto bed leveling -phase 2", "49": "Heating chamber", "50": "Adjusting heatbed temperature", "51": "Printing calibration lines", "52": "Auto Check: Material", "53": "Live View Camera Calibration", "54": "Waiting for heatbed to reach target temperature", "55": "Auto Check: Material Position", "56": "Cutting Module Offset Calibration", "57": "Measuring Surface", "58": "Thermal Preconditioning for first layer optimization", "59": "Homing Blade Holder", "60": "Calibrating Camera Offset", "61": "Calibrating Blade Holder Position", "62": "Hotend Pick and Place Test", "63": "Waiting for the Chamber temperature to equalize", "64": "Preparing Hotend", "65": "Calibrating the detection position of nozzle clumping", "66": "Purifying the chamber air", "67": "Measuring Rotary Attachment", "68": "The toolhead moves above the purge chute", "69": "Cooling down the nozzle", "70": "The toolhead moves to the center of the heatbed", "71": "Active Arc Fitting", "72": "Hotend Type Detection", "73": "Build plate alignment detection", "74": "Heatbed surface foreign object detection", "75": "Heatbed underside foreign object detection", "76": "Pre-extrusion before printing", "77": "Preparing AMS return \"\"; return \"0.2\"; return \"0.4\"; return \"0.6\"; return \"0.8\"; return \"0\";"}; // Bambu Studio get_stage_string(), DeviceManager.cpp
+// Bambu Studio get_stage_string(), src/slic3r/GUI/DeviceManager.cpp
+const STAGES={0:"Printing",1:"Auto bed leveling",2:"Heatbed preheating",3:"Vibration compensation",4:"Changing filament",5:"M400 pause",6:"Paused (filament ran out)",7:"Heating nozzle",8:"Calibrating dynamic flow",9:"Scanning bed surface",10:"Inspecting first layer",11:"Identifying build plate type",12:"Calibrating Micro Lidar",13:"Homing toolhead",14:"Cleaning nozzle tip",15:"Checking extruder temperature",16:"Paused by the user",17:"Pause (front cover fall off)",18:"Calibrating the micro lidar",19:"Calibrating flow ratio",20:"Pause (nozzle temperature malfunction)",21:"Pause (heatbed temperature malfunction)",22:"Filament unloading",23:"Pause (step loss)",24:"Filament loading",25:"Motor noise cancellation",26:"Pause (AMS offline)",27:"Pause (low speed of the heatbreak fan)",28:"Pause (chamber temperature control problem)",29:"Cooling chamber",30:"Pause (Gcode inserted by user)",31:"Motor noise showoff",32:"Pause (nozzle clumping)",33:"Pause (cutter error)",34:"Pause (first layer error)",35:"Pause (nozzle clog)",36:"Measuring motion precision",37:"Enhancing motion precision",38:"Measure motion accuracy",39:"Nozzle offset calibration",40:"High temperature auto bed levelling",41:"Auto Check: Quick Release Lever",42:"Auto Check: Door and Upper Cover",43:"Laser Calibration",44:"Auto Check: Platform",45:"Confirming BirdsEye Camera location",46:"Calibrating BirdsEye Camera",47:"Auto bed leveling -phase 1",48:"Auto bed leveling -phase 2",49:"Heating chamber",50:"Adjusting heatbed temperature",51:"Printing calibration lines",52:"Auto Check: Material",53:"Live View Camera Calibration",54:"Waiting for heatbed to reach target temperature",55:"Auto Check: Material Position",56:"Cutting Module Offset Calibration",57:"Measuring Surface",58:"Thermal Preconditioning for first layer optimization",59:"Homing Blade Holder",60:"Calibrating Camera Offset",61:"Calibrating Blade Holder Position",62:"Hotend Pick and Place Test",63:"Waiting for the Chamber temperature to equalize",64:"Preparing Hotend",65:"Calibrating the detection position of nozzle clumping",66:"Purifying the chamber air",67:"Measuring Rotary Attachment",68:"The toolhead moves above the purge chute",69:"Cooling down the nozzle",70:"The toolhead moves to the center of the heatbed",71:"Active Arc Fitting",72:"Hotend Type Detection",73:"Build plate alignment detection",74:"Heatbed surface foreign object detection",75:"Heatbed underside foreign object detection",76:"Pre-extrusion before printing",77:"Preparing AMS"};
 const SPEED={1:'Silent',2:'Standard',3:'Sport',4:'Ludicrous'};
-const row=(k,val)=>`<div class="row"><span>${k}</span><b>${val}</b></div>`;
-const t=p=>p&&p[0]!=null?`${p[0]}°C`+(p[1]?` <span>→ ${p[1]}°</span>`:''):'–';
+const tile=(k,val)=>`<div class="tile"><span>${k}</span><b>${val}</b></div>`;
+const t=p=>p&&p[0]!=null?`${p[0]}°`+(p[1]?` <small>→ ${p[1]}°</small>`:''):'–';
 const hm=m=>m==null?'–':(m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function tick(){
  try{const d=await (await fetch('status.json',{cache:'no-store'})).json();
   const age=Date.now()/1000-d.updated, live=d.fresh&&age<60, st=STATES[d.state]||d.state||'Unknown';
-  const stage=d.state==='RUNNING'&&d.stage>0&&STAGES[d.stage]?` · ${STAGES[d.stage]}`:'';
   const sn=STAGES[d.stage], paused=d.state==='PAUSE'||/^Pause/.test(sn||'');
   const step=!live?'Printer offline':d.state==='FINISH'?'Print finished':d.state==='FAILED'?'Print failed':d.state==='IDLE'?'Idle':
    paused?(sn&&d.stage!==0?sn:'Paused'):(d.stage>0&&sn)?sn+'…':d.layer>0?`Printing layer ${d.layer} of ${d.layers}`:'Preparing…';
-  $('step').textContent=step; $('step').hidden=false; $('step').className='step'+(paused||!live||d.state==='FAILED'||d.errors?' warn':'');
-  $('st').textContent=(live?st:'Offline')+stage; $('st').className='pill '+(!live||d.errors||d.state==='FAILED'?'bad':d.state==='RUNNING'?'run':'');
+  $('step').textContent=step; $('step').hidden=false; $('step').className='ov step'+(paused||!live||d.state==='FAILED'||d.errors?' warn':'');
+  $('st').textContent=live?st:'Offline'; $('st').className='pill '+(!live||d.errors||d.state==='FAILED'?'bad':d.state==='RUNNING'?'run':'');
   $('pct').innerHTML=`${d.percent??'–'}<small>%</small>`; $('barf').style.width=(d.percent||0)+'%';
-  $('lay').textContent=d.layers?`${d.layer} / ${d.layers}`:'–'; $('left').textContent=d.state==='FINISH'?'Done':hm(d.minutes_left);
+  $('lay').textContent=d.layers?`Layer ${d.layer} / ${d.layers}`:'';
+  $('left').textContent=d.state==='FINISH'?'Done':hm(d.minutes_left);
   $('eta').textContent=d.minutes_left!=null&&d.state==='RUNNING'?new Date(d.updated*1000+d.minutes_left*60000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',weekday:'short'}):'–';
-  $('job').textContent=(d.job||'').replace(/_/g,' ');
+  $('job').textContent=(d.job||'').replace(/_/g,' '); $('job').title=$('job').textContent;
   const ams=Object.fromEntries((d.ams||[]).map(a=>[a.id,a]));
   const fil=n=>{const tr=ams[n.ams]?.trays.find(x=>x.slot===n.slot);return tr?`<span class="dot" style="background:${tr.color}"></span>`:''};
-  $('temps').innerHTML=(d.nozzles||[]).slice().reverse().map(n=>row(`${fil(n)}${n.side} nozzle`,t([n.now,n.target]))).join('')+row('Bed',t(d.bed))+row('Chamber',t(d.chamber));
+  $('temps').innerHTML=(d.nozzles||[]).slice().reverse().map(n=>tile(`${fil(n)}${n.side} nozzle`,t([n.now,n.target]))).join('')+tile('Bed',t(d.bed))+tile('Chamber',t(d.chamber));
   const loaded=new Set((d.nozzles||[]).filter(n=>n.ams!=null).map(n=>n.ams+':'+n.slot));
-  $('ams').innerHTML=(d.ams||[]).map(a=>`<div class="ams"><div class="hd"><b>${esc(a.name)}</b><span>${a.temp??'–'}°C · ${a.humidity??'–'}% RH</span></div><div class="trays" ${a.trays.length<4?'style="grid-template-columns:repeat(4,1fr)"':''}>`+
-   a.trays.map(x=>`<div class="tray ${loaded.has(a.id+':'+x.slot)?'on':''}" title="${esc(x.name)}"><div class="sw" style="background:${x.color}"></div><div class="n">${esc(x.name.replace(/^PLA /,''))}</div>${x.remain>=0?x.remain+'%':''}</div>`).join('')+'</div></div>').join('')||'–';
+  $('ams').innerHTML=(d.ams||[]).map(a=>`<div class="ams"><div class="hd"><b>${esc(a.name)}</b><span>${a.temp??'–'}°C · ${a.humidity??'–'}% RH</span></div><div class="trays">`+
+   a.trays.map(x=>`<div class="tray ${loaded.has(a.id+':'+x.slot)?'on':''}" title="${esc(x.name)}${x.remain>=0?' · '+x.remain+'% left':''}"><div class="sw" style="background:${x.color}"></div>${x.remain>=0?x.remain+'%':''}</div>`).join('')+'</div></div>').join('')||'–';
   const f=d.fans||{};
-  $('misc').innerHTML=row('Part fan',f.part!=null?f.part+'%':'–')+row('Aux fan',f.aux!=null?f.aux+'%':'–')+row('Chamber fan',f.chamber!=null?f.chamber+'%':'–')+
-   row('Speed',SPEED[d.speed]||'–')+row('Warnings',d.errors?`<span style="color:var(--bad)">${d.errors}</span>`:'None')+row('Wi-Fi',esc(d.wifi||'–'));
-  $('upd').textContent=`Printer data updated ${Math.max(0,Math.round(age))} s ago · highlighted spools are loaded in a nozzle`;
+  $('misc').innerHTML=tile('Part fan',f.part!=null?f.part+'%':'–')+tile('Aux fan',f.aux!=null?f.aux+'%':'–')+tile('Chamber fan',f.chamber!=null?f.chamber+'%':'–')+
+   tile('Speed',SPEED[d.speed]||'–')+tile('Warnings',d.errors?`<span style="color:var(--bad)">${d.errors}</span>`:'None')+tile('Wi-Fi',esc(d.wifi||'–'));
+  $('upd').textContent=`Updated ${Math.max(0,Math.round(age))} s ago · outlined spools are loaded`;
  }catch(e){$('upd').textContent='Printer data unavailable. Retrying…'}
 }
 tick();setInterval(tick,5000);
