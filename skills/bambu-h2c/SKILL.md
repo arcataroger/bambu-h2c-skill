@@ -1,6 +1,6 @@
 ---
 name: bambu-h2c
-description: Field notes and scripts for the Bambu Lab H2C and Bambu Studio. Use when preparing, patching, slicing or checking a Bambu Studio .3mf project for an H2C (or other H2-series dual-nozzle printer), when settings changed in a script do not survive opening the project in Bambu Studio, when fighting warping or lifting on large flat PLA parts, when cutting filament use, or when watching a running print over the local network (status and camera). Every fact here was measured on a real H2C with 0.8 mm High Flow nozzles; check firmware and Studio versions before trusting a number.
+description: Field notes and scripts for the Bambu Lab H2C and Bambu Studio. Use when preparing, patching, slicing or checking a Bambu Studio .3mf project for an H2C (or other H2-series dual-nozzle printer), when settings changed in a script do not survive opening the project in Bambu Studio, when fighting warping or lifting on large flat PLA parts, when cutting filament use, when watching a running print over the local network (status and camera), or when sharing the printer's camera and live status with someone over the internet as a web page. Every fact here was measured on a real H2C with 0.8 mm High Flow nozzles; check firmware and Studio versions before trusting a number.
 ---
 
 # Bambu Lab H2C and Bambu Studio
@@ -13,6 +13,7 @@ Read the reference that fits the task:
 - [references/slicing-and-gcode.md](references/slicing-and-gcode.md): the command-line slicer, and how to prove a result from the G-code.
 - [references/warping-and-material.md](references/warping-and-material.md): fans, chamber, bed, brims, and plastic use.
 - [references/live-monitoring.md](references/live-monitoring.md): read-only status over MQTT, camera frames, and error codes.
+- [references/live-streaming.md](references/live-streaming.md): a shareable web page with the camera, a capture-time clock and live status, through a Cloudflare tunnel.
 
 ## The rules that cost the most to learn
 
@@ -34,6 +35,7 @@ All scripts are plain Python 3. `printer_status.py` needs `paho-mqtt`; the frame
 | `scripts/read_layout.py project.3mf out.json [plate]` | Saves where the owner put each object on one plate, as angle and bounding-box centre, plus the prime tower position. |
 | `scripts/gcode_features.py plate_1.gcode ...` | Grams per feature type (walls, infill, supports, prime tower) for each plate. |
 | `scripts/printer_status.py` | One read-only status reading, and optionally one camera frame. Exit code 3 means paused, failed or an error. |
+| `scripts/livestream/stream.py` | Serves the camera and live status as a web page, and prints a public quick-tunnel link. Ctrl+C stops it. Needs Go Live on, `ffmpeg` and `cloudflared`. |
 
 ## Working habits that paid off
 

@@ -1,0 +1,16 @@
+{
+  "name": "bambu-h2c",
+  "owner": {
+    "name": "arcataroger",
+    "url": "https://github.com/arcataroger"
+  },
+  "plugins": [
+    {
+      "name": "bambu-h2c",
+      "source": "./",
+      "description": "Field notes and scripts for the Bambu Lab H2C and Bambu Studio, including a shareable live camera and status page.",
+      "version": "1.1.0",
+      "category": "productivity"
+    }
+  ]
+}
