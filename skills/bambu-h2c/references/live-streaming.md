@@ -10,7 +10,7 @@
 2. **A status thread** holds one MQTT connection to the printer. It merges the partial updates and writes `status.json` every 3 s.
    - It sends `pushall` once a minute to resync. It sends nothing else.
    - `status.json` holds display fields only. The serial number, IP and access code never reach the page.
-3. **A small web server** serves the folder on 127.0.0.1. Playlists and JSON go out with `Cache-Control: no-store`.
+3. **A small web server** serves the folder on 127.0.0.1. Pieces are cacheable for a day; the playlist and JSON for 1 s at a CDN.
 4. **cloudflared** opens a quick tunnel and prints a random `https://….trycloudflare.com` link.
 
 ## Run it
@@ -38,10 +38,12 @@ Options: `--no-tunnel` serves on localhost only, for your own tunnel or reverse 
 1. A quick tunnel is a pass-through. Cloudflare answers every piece with `CF-Cache-Status: DYNAMIC`, so each viewer costs about one stream of upload.
 2. A quick tunnel's link is random and changes on every restart.
 3. For a fixed link, run a named tunnel on a domain in your Cloudflare account.
-4. Then add a Cache Rule: when the URI path ends with `.ts`, mark it eligible for cache and respect the origin's headers.
+4. Then add a Cache Rule: when the file extension is `ts`, `m3u8` or `json`, mark it eligible for cache and respect the origin's headers.
    - Each piece has a unique name (`live_<start time>_<n>.ts`) and is sent with `max-age=86400, immutable`. It never changes, so a long cache is safe.
-   - Leave `.m3u8` uncached. It changes every 2 s, it is tiny, and the server sends it `no-store`.
-   - Cloudflare does not cache `.ts` by default, even with those headers. Without the rule every response stays `DYNAMIC`.
+   - The playlist and `status.json` go out with `s-maxage=1, max-age=0`. Cloudflare holds them 1 s; browsers always refetch.
+   - The Free plan honours that 1 s origin TTL: probes alternate `HIT` and `EXPIRED`/`REVALIDATED`, and the playlist keeps advancing.
+   - The page fetches `status.json` without a query string. A cache-busting `?t=` would make every request a miss.
+   - Cloudflare does not cache `.ts`, `.m3u8` or `.json` by default, even with those headers. Without the rule every response stays `DYNAMIC`.
    - With the rule, the home connection sends each piece about once per Cloudflare location.
    - `cloudflared` and its login token cannot create cache rules. Use the dashboard, or an API token with Zone > Cache Rules > Edit.
 5. Cloudflare Stream Live takes one upload and serves every viewer. It is paid: storage in $5 blocks per 1,000 minutes, and $1 per 1,000 minutes watched. RTMP and SRT broadcasts are recorded, and the recordings count as storage.

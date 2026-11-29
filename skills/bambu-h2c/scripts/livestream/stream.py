@@ -134,8 +134,11 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *x): pass
 
     def end_headers(self):
-        path = self.path.split('?')[0]  # pieces never change (unique names); everything else must stay fresh
-        self.send_header('Cache-Control', 'public, max-age=86400, immutable' if path.endswith('.ts') else 'no-store')
+        path = self.path.split('?')[0]
+        if path.endswith('.ts'): cc = 'public, max-age=86400, immutable'          # pieces never change (unique names)
+        elif path.endswith(('.m3u8', '.json')): cc = 'public, s-maxage=1, max-age=0'  # a CDN may hold them 1 s; browsers refetch
+        else: cc = 'no-store'
+        self.send_header('Cache-Control', cc)
         super().end_headers()
 
 
