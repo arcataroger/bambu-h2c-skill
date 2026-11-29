@@ -32,6 +32,10 @@ Options: `--no-tunnel` serves on localhost only, for your own tunnel or reverse 
 6. **H2 temperatures are packed.** In `device.*.temp`, the low 16 bits are the current value and the high 16 bits are the target.
 7. **`extruder.info[i].snow` names the loaded spool.** The high byte is the AMS unit (128 and up for AMS HT) and the low byte is the tray. 0xFFFF means nothing is loaded. Extruder 0 is the right nozzle.
 8. **Fan speeds come as 0 to 15.** Multiply by 100/15 for a percentage.
+9. **`stg_cur` is the current step.** 0 means plain printing; the page then shows `layer_num` of `total_layer_num`.
+   - Other codes name a preparation step or a pause reason. The page copies the 78 names (0 to 77) from Bambu Studio's `get_stage_string()` in `src/slic3r/GUI/DeviceManager.cpp`.
+   - `stg` lists the steps the job plans to run before printing. The H2C listed 79, which Studio has no name for yet.
+   - Names that start with "Pause" turn the overlay red, as do `PAUSE`, `FAILED` and an offline printer.
 
 ## Bandwidth and a fixed link
 
