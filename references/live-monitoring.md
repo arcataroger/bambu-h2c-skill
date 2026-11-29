@@ -54,3 +54,11 @@ Codes starting `07` refer to the AMS. Read the printer's screen or Bambu Studio'
 1. Poll status every two minutes in the background. Exit at once on `PAUSE`, `FAILED`, a non-zero `print_error`, or a new HMS code.
 2. Look at a camera frame every 10 minutes in the first hour, then every 20 to 25 minutes. Check the corners, brim and tabs for lifting.
 3. Notify the owner on any pause or error, once per event, with the code and the likely cause.
+
+## Other Bambu printers on the same network
+
+1. The A1 answers the same MQTT status request. Its report has flat fields (`bed_temper`, `nozzle_temper`) instead of `device`.
+2. The A1 camera uses the older protocol on port 6000: TLS, an 80-byte login, then a 16-byte header before each JPEG.
+3. The A1 accepted an FTPS upload, but refused a `project_file` start command with HMS `0500_0500_0001_0007`. Start the job from Bambu Studio, Handy or the screen.
+4. The A1 drops extra MQTT connections while an app holds one. Retry, and only worry after several misses in a row.
+5. The A1's time estimate was 12 minutes for a job that took 50, mostly warm-up and calibration.

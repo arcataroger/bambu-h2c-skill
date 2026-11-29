@@ -55,3 +55,4 @@ On a 0.8 mm nozzle, measured per feature in the G-code for one kit:
 
 1. 8 × 3 mm disc magnets (measured 8.02 × 2.76 mm) press-fit a pocket designed at 8.5 mm wide and 3.2 mm deep.
 2. That size includes the 0.37 mm round-hole shrink above.
+3. Parts printed on an A1 (0.4 mm nozzle, 0.20 mm layers, PLA Pure) slid onto an H2C 0.8 mm print with the same 0.30 mm dovetail clearance. The fit was perfect.
