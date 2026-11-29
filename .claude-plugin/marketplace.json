@@ -9,7 +9,7 @@
       "name": "bambu-h2c",
       "source": "./",
       "description": "Field notes and scripts for the Bambu Lab H2C and Bambu Studio, including a shareable live camera and status page.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "productivity"
     }
   ]

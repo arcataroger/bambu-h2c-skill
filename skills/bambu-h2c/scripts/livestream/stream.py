@@ -134,7 +134,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *x): pass
 
     def end_headers(self):
-        self.send_header('Cache-Control', 'no-store' if self.path.split('?')[0].endswith(('.m3u8', '.json', '/', '.html')) else 'max-age=30')
+        path = self.path.split('?')[0]  # pieces never change (unique names); everything else must stay fresh
+        self.send_header('Cache-Control', 'public, max-age=86400, immutable' if path.endswith('.ts') else 'no-store')
         super().end_headers()
 
 
@@ -147,6 +148,7 @@ procs = [subprocess.Popen(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-pro
                            '-i', SDP, '-map', '0:v', '-vf', f'scale=-2:{a.height}', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency',
                            '-b:v', a.bitrate, '-maxrate', a.bitrate, '-bufsize', '4M', '-g', '30', '-keyint_min', '30', '-sc_threshold', '0',
                            '-f', 'hls', '-hls_time', '2', '-hls_list_size', '6', '-hls_flags', 'delete_segments+omit_endlist+program_date_time',
+                           '-hls_segment_filename', os.path.join(OUT, f'live_{int(time.time())}_%d.ts'),  # never reuse a name: pieces cache for a day
                            os.path.join(OUT, 'live.m3u8')], cwd=OUT, stderr=open(os.path.join(OUT, 'ffmpeg.log'), 'w'))]
 print(f'serving {OUT} on http://127.0.0.1:{a.port}/', flush=True)
 if not a.no_tunnel:

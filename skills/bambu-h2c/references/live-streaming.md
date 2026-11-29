@@ -37,5 +37,11 @@ Options: `--no-tunnel` serves on localhost only, for your own tunnel or reverse 
 
 1. A quick tunnel is a pass-through. Cloudflare answers every piece with `CF-Cache-Status: DYNAMIC`, so each viewer costs about one stream of upload.
 2. A quick tunnel's link is random and changes on every restart.
-3. For a fixed link, run a named tunnel on a domain in your Cloudflare account. Add a cache rule there for `*.ts` (a few seconds) and `*.m3u8` (about 1 s). Then the home connection sends each piece about once per Cloudflare location.
-4. Cloudflare Stream Live takes one upload and serves every viewer. It is paid: storage in $5 blocks per 1,000 minutes, and $1 per 1,000 minutes watched. RTMP and SRT broadcasts are recorded, and the recordings count as storage.
+3. For a fixed link, run a named tunnel on a domain in your Cloudflare account.
+4. Then add a Cache Rule: when the URI path ends with `.ts`, mark it eligible for cache and respect the origin's headers.
+   - Each piece has a unique name (`live_<start time>_<n>.ts`) and is sent with `max-age=86400, immutable`. It never changes, so a long cache is safe.
+   - Leave `.m3u8` uncached. It changes every 2 s, it is tiny, and the server sends it `no-store`.
+   - Cloudflare does not cache `.ts` by default, even with those headers. Without the rule every response stays `DYNAMIC`.
+   - With the rule, the home connection sends each piece about once per Cloudflare location.
+   - `cloudflared` and its login token cannot create cache rules. Use the dashboard, or an API token with Zone > Cache Rules > Edit.
+5. Cloudflare Stream Live takes one upload and serves every viewer. It is paid: storage in $5 blocks per 1,000 minutes, and $1 per 1,000 minutes watched. RTMP and SRT broadcasts are recorded, and the recordings count as storage.
