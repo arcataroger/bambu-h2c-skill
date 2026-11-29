@@ -13,7 +13,7 @@ What changed, all before the reprint:
 5. Corner tabs: 0.8 mm thick, reaching 12 mm past each corner, modelled as a second part of the object.
 6. Chamber target 35 °C.
 
-Result so far: no lifting on camera through 88% of a six-hour print (2026-11-28). Update this line with the final outcome.
+Result: the base printed with no lifting on 2026-11-28, about 6.8 hours including a 17-minute AMS pause. The brim and tabs stayed flat throughout.
 
 ## Chamber heating
 
