@@ -46,8 +46,9 @@ Port 6000 with the older 80-byte login, which the P1 and A1 series use, closed t
 |---|---|
 | `print_error` 0x07018006, HMS `0701_2300_0002_0021` | Print paused on layer 1 while loading the second AMS unit's spool into the right nozzle. Cleared at the printer, then resumed. Likely a feed snag on that spool. |
 | HMS `0701_2300_0002_0025` | A warning from the same AMS unit later in the print. The printer kept printing; it cleared and returned on its own. |
+| HMS `1800_2000_0002_0025` | The same kind of warning from the AMS HT, while loading its spool (Support for PLA, 32% left) during a filament change. No pause; it cleared within a minute (2026-11-30). |
 
-Codes starting `07` refer to the AMS. Read the printer's screen or Bambu Studio's Device tab for the exact text before advising.
+Codes starting `07` refer to the AMS, and `18` to the AMS HT. Read the printer's screen or Bambu Studio's Device tab for the exact text before advising.
 
 ## A watching routine that worked
 
@@ -65,7 +66,7 @@ Codes starting `07` refer to the AMS. Read the printer's screen or Bambu Studio'
    - The last line holds the reason and a status summary. `--log` appends every status line to a JSONL file.
    - An agent harness that wakes on a background task's exit gets woken exactly when it matters.
    - The stall test counts percent and time left as progress, because the layer counter can sit still on an ironed top surface.
-   - Pass the HMS codes you have judged harmless to `--ignore-hms`. On this H2C: `07002200_00020025,07012300_00020025,07012300_00020021,0C000300_00030008`.
+   - Pass the HMS codes you have judged harmless to `--ignore-hms`. On this H2C: `07002200_00020025,07012300_00020025,07012300_00020021,0C000300_00030008,18002000_00020025`.
 2. Look at a camera frame every 6 to 10 minutes in the first hour, then every 20 to 25 minutes. Check the corners, brim and tabs for lifting.
    - While `livestream/stream.py` runs it holds the Go Live port. Grab frames from its newest finished `.ts` piece instead: `ffmpeg -i live_<n>.ts -frames:v 1 frame.jpg`.
 3. Notify the owner on any pause or error, once per event, with the code and the likely cause.
