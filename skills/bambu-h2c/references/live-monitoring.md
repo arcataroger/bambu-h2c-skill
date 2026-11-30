@@ -51,8 +51,23 @@ Codes starting `07` refer to the AMS. Read the printer's screen or Bambu Studio'
 
 ## A watching routine that worked
 
-1. Poll status every two minutes in the background. Exit at once on `PAUSE`, `FAILED`, a non-zero `print_error`, or a new HMS code.
-2. Look at a camera frame every 10 minutes in the first hour, then every 20 to 25 minutes. Check the corners, brim and tabs for lifting.
+1. Run `scripts/watch_print.py` in the background. It holds one MQTT connection and exits when someone should look:
+
+   | Exit | First word | Meaning |
+   |---|---|---|
+   | 0 | `FINISHED`, `IDLE` | The job finished, or no job is running (cancelled or never started) |
+   | 0 | `LAYER` | `--until-layer N` reached. Use `--until-layer 2` to look at the finished first layer. |
+   | 0 | `QUIET` | `--max-minutes` (30) passed with nothing to report. Start it again. |
+   | 2 | `SILENT` | No report for 3 minutes |
+   | 3 | `PROBLEM` | `PAUSE` or `FAILED`, a non-zero `print_error`, or an HMS code not in `--ignore-hms` |
+   | 4 | `STALLED` | Printing (stage 0), but layer, percent and time left all unchanged for `--stall-minutes` (20) |
+
+   - The last line holds the reason and a status summary. `--log` appends every status line to a JSONL file.
+   - An agent harness that wakes on a background task's exit gets woken exactly when it matters.
+   - The stall test counts percent and time left as progress, because the layer counter can sit still on an ironed top surface.
+   - Pass the HMS codes you have judged harmless to `--ignore-hms`. On this H2C: `07002200_00020025,07012300_00020025,07012300_00020021,0C000300_00030008`.
+2. Look at a camera frame every 6 to 10 minutes in the first hour, then every 20 to 25 minutes. Check the corners, brim and tabs for lifting.
+   - While `livestream/stream.py` runs it holds the Go Live port. Grab frames from its newest finished `.ts` piece instead: `ffmpeg -i live_<n>.ts -frames:v 1 frame.jpg`.
 3. Notify the owner on any pause or error, once per event, with the code and the likely cause.
 
 ## Other Bambu printers on the same network

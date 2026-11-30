@@ -22,12 +22,12 @@ Read the reference that fits the task:
 3. **Fan speeds belong to a filament slot, not a plate.** Changing the part fan for one part changes it for every part on that slot. The auxiliary (side) fan is also per slot. The exhaust fan comes from the machine start G-code; no filament setting reaches it.
 4. **Judge results from the G-code, not the mesh or the preview.** Features thinner than about one nozzle width vanish in slicing. Sum extrusion per `; FEATURE:` block to measure supports, infill and walls.
 5. **With a 0.8 mm nozzle, wall loops dominate the weight.** Infill is a small share. Lightning infill plus thinner top and bottom skins cut one kit from 1,520 g to 1,123 g. See warping-and-material.md.
-6. **Watching is read-only.** The status script only sends the `pushall` request. Never pause, resume or stop a print, or send any other command, unless the owner asks for that exact action.
+6. **Watching is read-only.** The status and watch scripts only send the `pushall` request. Never pause, resume or stop a print, or send any other command, unless the owner asks for that exact action.
 7. **Let the owner set settings in the app, then diff.** When a setting must stick in Bambu Studio, it is faster and safer to ask the owner to change it by hand, save, and then diff the saved project against yours. `scripts/project_diff.py` does that.
 
 ## Scripts
 
-All scripts are plain Python 3. `printer_status.py` needs `paho-mqtt`; the frame grab needs `ffmpeg` on the PATH.
+All scripts are plain Python 3. `printer_status.py` and `watch_print.py` need `paho-mqtt`; the frame grab needs `ffmpeg` on the PATH.
 
 | Script | What it does |
 |---|---|
@@ -35,6 +35,7 @@ All scripts are plain Python 3. `printer_status.py` needs `paho-mqtt`; the frame
 | `scripts/read_layout.py project.3mf out.json [plate]` | Saves where the owner put each object on one plate, as angle and bounding-box centre, plus the prime tower position. |
 | `scripts/gcode_features.py plate_1.gcode ...` | Grams per feature type (walls, infill, supports, prime tower) for each plate. |
 | `scripts/printer_status.py` | One read-only status reading, and optionally one camera frame. Exit code 3 means paused, failed or an error. |
+| `scripts/watch_print.py` | Watches a print in the background and exits when someone should look: finished, a layer reached, paused or failed, a new HMS code, stalled, or silent. Exits after 30 quiet minutes; start it again. See live-monitoring.md. |
 | `scripts/livestream/stream.py` | Serves the camera and live status as a web page, and prints a public quick-tunnel link. Ctrl+C stops it. Needs Go Live on, `ffmpeg` and `cloudflared`. |
 
 ## Working habits that paid off
