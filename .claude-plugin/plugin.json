@@ -1,6 +1,6 @@
 {
   "name": "bambu-h2c",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Field notes and scripts for the Bambu Lab H2C and Bambu Studio: project patching that survives the app, slicing checks, warping, read-only print monitoring, and a shareable live camera and status page.",
   "author": {
     "name": "arcataroger",

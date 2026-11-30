@@ -1,12 +1,14 @@
 """Share a Bambu Lab printer's camera and live status on a web page, optionally through a Cloudflare quick tunnel.
 
-usage: stream.py [--port 8099] [--title "My printer"] [--no-tunnel] [--out DIR] [--bitrate 2000k] [--height 720]
+usage: stream.py [--port 8099] [--title "My printer"] [--no-tunnel | --tunnel NAME] [--watch-pid PID] [--out DIR] [--bitrate 2000k] [--height 720]
 env:   BAMBU_IP (required), BAMBU_SERIAL (default: Bambu Studio's last selected printer),
        BAMBU_CODE (default: read from Bambu Studio's config), BAMBU_CONF (path to BambuStudio.conf),
        BAMBU_IGNORE_HMS (comma list of HMS codes to leave out of the warning count, e.g. 0701230000020025)
 
 Needs: Bambu Studio open with Go Live on (it sends H.264 to UDP 127.0.0.1:1234), ffmpeg, paho-mqtt,
-and cloudflared unless --no-tunnel. Ctrl+C stops everything.
+and cloudflared unless --no-tunnel. --tunnel NAME runs a named tunnel from your cloudflared config instead of a quick one.
+Ctrl+C stops everything. ffmpeg and cloudflared also stop if this script is killed (on Windows, through a job object),
+and --watch-pid makes it stop when that process (e.g. a wrapper script) goes away.
 
 Read-only: the printer only ever receives the 'pushall' status request.
 status.json holds display fields only: no serial number, IP address or access code.
@@ -21,6 +23,8 @@ ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
 ap.add_argument('--port', type=int, default=8099)
 ap.add_argument('--title', default='Printer live')
 ap.add_argument('--no-tunnel', action='store_true', help='serve on localhost only (or put your own tunnel in front)')
+ap.add_argument('--tunnel', metavar='NAME', help='run this named cloudflared tunnel instead of a quick tunnel')
+ap.add_argument('--watch-pid', type=int, help='stop when this process exits (pass the wrapper script\'s PID)')
 ap.add_argument('--out', help='folder for the page and video pieces (default: a temp folder)')
 ap.add_argument('--bitrate', default='2000k')
 ap.add_argument('--height', type=int, default=720)
@@ -129,9 +133,56 @@ def status_loop():
             tmp = os.path.join(OUT, 'status.json.tmp'); json.dump(summary(), open(tmp, 'w')); os.replace(tmp, os.path.join(OUT, 'status.json'))
 
 
+# ---- children die with this process ----
+JOB = None
+if platform.system() == 'Windows':
+    import ctypes
+    from ctypes import wintypes
+    K32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    K32.CreateJobObjectW.restype = K32.OpenProcess.restype = wintypes.HANDLE
+    K32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    K32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+
+    class _Basic(ctypes.Structure):
+        _fields_ = [('a', ctypes.c_int64), ('b', ctypes.c_int64), ('LimitFlags', wintypes.DWORD), ('c', ctypes.c_size_t), ('d', ctypes.c_size_t),
+                    ('e', wintypes.DWORD), ('f', ctypes.c_size_t), ('g', wintypes.DWORD), ('h', wintypes.DWORD)]
+
+    class _Extended(ctypes.Structure):
+        _fields_ = [('Basic', _Basic), ('Io', ctypes.c_uint64 * 6), ('m', ctypes.c_size_t * 4)]
+
+    JOB = K32.CreateJobObjectW(None, None)
+    info = _Extended(); info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    K32.SetInformationJobObject(JOB, 9, ctypes.byref(info), ctypes.sizeof(info))  # 9 = extended limit info
+
+
+def adopt(p):  # Windows closes our job handle when this process ends, however it ends; the job then kills p
+    if JOB: K32.AssignProcessToJobObject(JOB, int(p._handle))
+    return p
+
+
+def watcher_alive():
+    if not a.watch_pid: return lambda: True
+    if platform.system() == 'Windows':
+        h = K32.OpenProcess(0x100000, False, a.watch_pid)  # SYNCHRONIZE; held open so the PID cannot be reused
+        return (lambda: K32.WaitForSingleObject(h, 0) != 0) if h else (lambda: False)
+
+    def alive():
+        try: os.kill(a.watch_pid, 0); return True
+        except OSError: return False
+    return alive
+
+
 # ---- web server ----
+SERVED = re.compile(r'/(index\.html|live\.m3u8|live_\d+_\d+\.ts|status\.json)?$')  # nothing else: no listings, no logs
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *x): pass
+
+    def send_head(self):
+        if not SERVED.match(self.path.split('?')[0]):
+            self.send_error(404); return None
+        return super().send_head()
 
     def end_headers(self):
         path = self.path.split('?')[0]
@@ -147,21 +198,28 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 threading.Thread(target=status_loop, daemon=True).start()
 
 # ---- camera relay: Go Live UDP -> HLS with capture timestamps (#EXT-X-PROGRAM-DATE-TIME) ----
-procs = [subprocess.Popen(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'file,udp,rtp', '-fflags', '+genpts+discardcorrupt',
+procs = [adopt(subprocess.Popen(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'file,udp,rtp', '-fflags', '+genpts+discardcorrupt',
                            '-i', SDP, '-map', '0:v', '-vf', f'scale=-2:{a.height}', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency',
                            '-b:v', a.bitrate, '-maxrate', a.bitrate, '-bufsize', '4M', '-g', '30', '-keyint_min', '30', '-sc_threshold', '0',
                            '-f', 'hls', '-hls_time', '2', '-hls_list_size', '6', '-hls_flags', 'delete_segments+omit_endlist+program_date_time',
                            '-hls_segment_filename', os.path.join(OUT, f'live_{int(time.time())}_%d.ts'),  # never reuse a name: pieces cache for a day
-                           os.path.join(OUT, 'live.m3u8')], cwd=OUT, stderr=open(os.path.join(OUT, 'ffmpeg.log'), 'w'))]
+                           os.path.join(OUT, 'live.m3u8')], cwd=OUT, stderr=open(os.path.join(OUT, 'ffmpeg.log'), 'w')))]
 print(f'serving {OUT} on http://127.0.0.1:{a.port}/', flush=True)
 if not a.no_tunnel:
-    t = subprocess.Popen([CLOUDFLARED, 'tunnel', '--no-autoupdate', '--url', f'http://127.0.0.1:{a.port}'], stderr=subprocess.PIPE, text=True)
+    cmd = ['run', a.tunnel] if a.tunnel else ['--url', f'http://127.0.0.1:{a.port}']
+    t = adopt(subprocess.Popen([CLOUDFLARED, 'tunnel', '--no-autoupdate'] + cmd, stderr=subprocess.PIPE, text=True, errors='replace'))
     procs.append(t)
+    TLOG = os.path.join(os.path.dirname(OUT.rstrip('/\\')) or '.', 'tunnel.log')  # beside the served folder, never in it
 
     def watch_tunnel():
-        for line in t.stderr:
-            m = re.search(r'https://[a-z0-9-]+\.trycloudflare\.com', line)
-            if m: print('public link:', m.group(0), flush=True)
+        said = False
+        with open(TLOG, 'w', encoding='utf8') as log:
+            for line in t.stderr:  # keep reading, or cloudflared blocks on a full pipe
+                log.write(line); log.flush()
+                m = re.search(r'https://[a-z0-9-]+\.trycloudflare\.com', line)
+                if m: print('public link:', m.group(0), flush=True)
+                if a.tunnel and not said and 'Registered tunnel connection' in line:
+                    said = True; print(f'tunnel {a.tunnel} connected (log: {TLOG})', flush=True)
     threading.Thread(target=watch_tunnel, daemon=True).start()
 
 
@@ -171,7 +229,11 @@ def stop(*_):
 
 
 signal.signal(signal.SIGINT, stop); signal.signal(signal.SIGTERM, stop)
+if hasattr(signal, 'SIGBREAK'): signal.signal(signal.SIGBREAK, stop)  # Windows console closed
+watched = watcher_alive()
 while True:
     time.sleep(2)
     if procs[0].poll() is not None:
         print('ffmpeg stopped (Go Live off, or another program holds UDP 1234). See', os.path.join(OUT, 'ffmpeg.log'), flush=True); stop()
+    if not watched():
+        print('wrapper process gone; stopping', flush=True); stop()

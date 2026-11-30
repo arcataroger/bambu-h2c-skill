@@ -10,7 +10,7 @@
 2. **A status thread** holds one MQTT connection to the printer. It merges the partial updates and writes `status.json` every 3 s.
    - It sends `pushall` once a minute to resync. It sends nothing else.
    - `status.json` holds display fields only. The serial number, IP and access code never reach the page.
-3. **A small web server** serves the folder on 127.0.0.1. Pieces are cacheable for a day; the playlist and JSON for 1 s at a CDN.
+3. **A small web server** serves the folder on 127.0.0.1. It serves only the page, the playlist, the pieces and `status.json`; logs and listings return 404. Pieces are cacheable for a day; the playlist and JSON for 1 s at a CDN.
 4. **cloudflared** opens a quick tunnel and prints a random `https://….trycloudflare.com` link.
 
 ## Run it
@@ -20,7 +20,14 @@
 3. Run `BAMBU_IP=<printer address> python scripts/livestream/stream.py --title "My printer"`.
 4. Send the printed `public link:` to the viewers. Press Ctrl+C to stop everything.
 
-Options: `--no-tunnel` serves on localhost only, for your own tunnel or reverse proxy. `--port`, `--bitrate` and `--height` do what they say. `BAMBU_IGNORE_HMS` lists HMS codes the warning count should skip.
+Options: `--no-tunnel` serves on localhost only, for your own tunnel or reverse proxy. `--tunnel NAME` runs a named cloudflared tunnel instead of a quick one. `--watch-pid PID` stops the stream when that process exits; pass a wrapper script's PID. `--port`, `--bitrate` and `--height` do what they say. `BAMBU_IGNORE_HMS` lists HMS codes the warning count should skip.
+
+## Stopping cleanly
+
+1. The script starts ffmpeg and cloudflared itself, so one process owns everything.
+2. On Windows it adds both to a job object with kill-on-close. If the script dies in any way, Windows kills them too.
+   - A venv's `python.exe` is a launcher that lets grandchildren break away from its own job. So the script assigns each child to its job explicitly.
+3. Killing a bash wrapper does not kill a native Windows child. Pass the wrapper's PID (`/proc/$$/winpid` in Git Bash) as `--watch-pid`.
 
 ## Things that bit us
 
